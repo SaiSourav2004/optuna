@@ -146,12 +146,15 @@ def _get_parallel_coordinate_plot(info: _ParallelCoordinateInfo) -> "Axes":
         )
     color_values = tuple(np.asarray(info.color_values)[list(info.draw_order)])
     lc.set_array(np.asarray(color_values))
-    if info.is_rank_color:
+    # BoundaryNorm needs at least one color per rank. For more ranks, use the
+    # default linear normalization and let Matplotlib choose the colorbar ticks.
+    use_discrete_ranks = info.is_rank_color and max(color_values) < cmap.N
+    if use_discrete_ranks:
         max_rank = int(max(color_values))
         lc.set_norm(BoundaryNorm(np.arange(-0.5, max_rank + 1.5), cmap.N))
     axcb = fig.colorbar(lc, pad=0.1, ax=ax)
-    if info.is_rank_color:
-        axcb.set_ticks(list(range(int(max(color_values)) + 1)))
+    if use_discrete_ranks:
+        axcb.set_ticks(list(range(max_rank + 1)))
     axcb.set_label(info.colorbar_title)
     var_names = [dim.label for dim in dimensions]
     plt.xticks(range(n_params + 1), var_names, rotation=330)
