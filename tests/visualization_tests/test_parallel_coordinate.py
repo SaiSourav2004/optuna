@@ -918,6 +918,28 @@ def test_get_parallel_coordinate_info_multi_objective() -> None:
     plt.close(figure)
 
 
+def test_matplotlib_parallel_coordinate_more_ranks_than_colors() -> None:
+    study = create_study(directions=["minimize", "minimize"])
+    n_ranks = plt.get_cmap("Blues_r").N + 1
+    distribution = FloatDistribution(0.0, float(n_ranks))
+    for i in range(n_ranks):
+        study.add_trial(
+            create_trial(
+                values=[float(i), float(i)],
+                params={"x": float(i)},
+                distributions={"x": distribution},
+            )
+        )
+
+    ax = matplotlib.plot_parallel_coordinate(study)
+    figure = cast(Figure, ax.get_figure())
+    figure.canvas.draw()
+    lines = cast(LineCollection, ax.collections[0])
+    np.testing.assert_array_equal(lines.get_array(), np.arange(n_ranks)[::-1])
+    assert not np.array_equal(lines.get_colors()[0], lines.get_colors()[-1])
+    plt.close(figure)
+
+
 def test_get_parallel_coordinate_info_multi_objective_with_numeric_category_and_constraints() -> (
     None
 ):
