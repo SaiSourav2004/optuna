@@ -105,12 +105,10 @@ def plot_rank(
 
 
 def _get_order_with_same_order_averaging(data: np.ndarray) -> np.ndarray:
-    order = np.zeros_like(data, dtype=float)
-    data_sorted = np.sort(data)
-    for i, d in enumerate(data):
-        indices = np.where(data_sorted == d)[0]
-        order[i] = sum(indices) / len(indices)
-    return order
+    _, inverse, counts = np.unique(data, return_inverse=True, return_counts=True)
+    # A group of size k ending at position n - 1 occupies zero-based ranks n - k to n - 1.
+    average_ranks = counts.cumsum() - (counts + 1) / 2
+    return average_ranks[inverse]
 
 
 def _filter_nan_targets(
