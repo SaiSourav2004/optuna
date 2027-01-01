@@ -692,9 +692,18 @@ def test_generate_rank_info_with_constraints() -> None:
     )
 
 
-def test_get_order_with_same_order_averaging() -> None:
-    x = np.array([6.0, 2.0, 3.0, 1.0, 4.5, 4.5, 8.0, 8.0, 0.0, 8.0])
-    assert np.all(x == _get_order_with_same_order_averaging(x))
+@pytest.mark.parametrize(
+    "values, expected",
+    [
+        (
+            [6.0, 2.0, 3.0, 1.0, 4.5, 4.5, 8.0, 8.0, 0.0, 8.0],
+            [6.0, 2.0, 3.0, 1.0, 4.5, 4.5, 8.0, 8.0, 0.0, 8.0],
+        ),
+        ([20.0, -5.0, 20.0, 7.0, -5.0], [3.5, 0.5, 3.5, 2.0, 0.5]),
+    ],
+)
+def test_get_order_with_same_order_averaging(values: list[float], expected: list[float]) -> None:
+    np.testing.assert_array_equal(_get_order_with_same_order_averaging(np.array(values)), expected)
 
 
 def test_convert_color_idxs_to_scaled_rgb_colors() -> None:
